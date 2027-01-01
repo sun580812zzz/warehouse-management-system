@@ -58,20 +58,26 @@
 - `python test_db.py`：测试 pymysql 连接及基础表行数。
 - `python test_system.py`：自动创建临时测试库 `warehouse_db_test` 并执行 26 组业务测试（包含登录、CRUD、单据确认/撤销、货位容积拦截、防负库存、盘点调整、复合外键、权限隔离、CSV 与 ZIP 导出、全量勾稽），测试结束后自动删除临时测试库，不影响 `warehouse_db` 正式数据。
 
-## 六、云端部署步骤（GitHub + TiDB Cloud + Streamlit Cloud）
+## 六、云端部署与公网访问（已完成部署）
 
-1. **TiDB Cloud**：注册并创建 Starter（免费）集群，获取连接 Host、Port（4000）、User 与 Password。开启 SSL，将 `warehouse_db.sql` 在 TiDB 数据库中完整执行（例如使用 `mysql --ssl-mode=REQUIRED -h <host> -P 4000 -u <user> -p < warehouse_db.sql`）。
-2. **GitHub**：创建仓库并上传以下文件（**切勿上传 `.streamlit/secrets.toml`**）：
-   - `app.py`、`requirements.txt`、`warehouse_db.sql`、`init_db.py`、`README.md`、`.gitignore`
-   - `.streamlit/config.toml`、`.streamlit/secrets.toml.example`
-3. **Streamlit Cloud**：访问 https://share.streamlit.io ，使用 GitHub 账号登录，点击 **Create app**，选择该仓库、分支 `main`、Main file path `app.py`。
-4. 在 **Advanced settings → Secrets** 中填写（密码不要泄露在代码或截图中）：
+- **Streamlit Cloud 公网访问地址**：https://warehouse-system-sun580812zzz.streamlit.app/
+- **GitHub 源码仓库**：https://github.com/sun580812zzz/warehouse-management-system
+- **云端数据库**：TiDB Cloud Starter 免费集群（MySQL 8.5 兼容、公网 SSL 端口 4000），已完整导入同一套 `warehouse_db.sql` 数据。
+
+部署步骤回顾（GitHub + TiDB Cloud + Streamlit Cloud）：
+
+1. **TiDB Cloud**：创建 Starter（$0/月）集群并开启 Public Endpoint（允许公网访问，端口 4000），生成密码后用 SSL 导入 SQL：
+   `mysql --ssl-mode=REQUIRED --default-character-set=utf8mb4 -h <host> -P 4000 -u <user> -p < warehouse_db.sql`
+2. **GitHub**：创建仓库并上传 `app.py`、`requirements.txt`、`warehouse_db.sql`、测试脚本、`README.md`、`.gitignore` 及 `.streamlit/` 下的非敏感配置文件（**切勿上传 `.streamlit/secrets.toml`**）。
+3. **Streamlit Cloud**：使用 GitHub 账号登录 https://share.streamlit.io ，Create app 选择仓库 `sun580812zzz/warehouse-management-system`、分支 `main`、Main file path `app.py`。
+4. 在应用 **Settings → Secrets** 中填写（密码不要写入代码或截图）：
    ```toml
-   DB_HOST = "你的TiDB连接主机"
-   DB_PORT = 4000
-   DB_USER = "你的TiDB用户名.root"
-   DB_PASSWORD = "你的TiDB密码"
-   DB_NAME = "warehouse_db"
-   DB_SSL = true
+   [mysql]
+   host = "你的TiDB连接主机"
+   port = 4000
+   user = "你的TiDB用户名.root"
+   password = "你的TiDB密码"
+   database = "warehouse_db"
+   use_ssl = true
    ```
-5. 点击 **Deploy**，等待安装依赖完成后获得 `https://xxxx.streamlit.app` 公网访问链接。公网访问地址：`（部署完成后在此填写）`。
+5. 保存 Secrets 后等待约 1 分钟并执行一次 **Reboot app** 确保配置生效；若后续推送代码到 `main` 分支，Streamlit Cloud 会自动重新部署。

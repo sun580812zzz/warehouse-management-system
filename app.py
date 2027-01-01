@@ -70,11 +70,12 @@ def get_db_config() -> dict:
     if in_web:
         try:
             secrets_dict = dict(st.secrets)
-            if "mysql" in secrets_dict and isinstance(secrets_dict["mysql"], dict):
+            if "mysql" in secrets_dict:
                 m = secrets_dict["mysql"]
-                for k in cfg:
-                    if k in m:
-                        cfg[k] = m[k]
+                if hasattr(m, "keys"):
+                    for k in cfg:
+                        if k in m:
+                            cfg[k] = m[k]
             flat_map = {
                 "DB_HOST": "host", "DB_PORT": "port", "DB_USER": "user",
                 "DB_PASSWORD": "password", "DB_NAME": "database", "DB_SSL": "use_ssl",
