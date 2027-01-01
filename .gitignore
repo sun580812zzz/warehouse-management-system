@@ -1,0 +1,7 @@
+# 忽略本地密钥文件，防止数据库密码泄露
+.streamlit/secrets.toml
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
